@@ -3,24 +3,46 @@ const cors = require('cors');
 const axios = require('axios');
 
 const app = express();
-app.use(cors());
+const PORT = process.env.PORT || 10000;
+
+// Solid CORS configuration jo sab kuch allow karega
+app.use(cors({
+    origin: '*',
+    methods: ['GET', 'POST', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
+
 app.use(express.json());
 
-app.get('/download', async (req, res) => {
-    const videoUrl = req.query.url;
-    if (!videoUrl) return res.status(400).json({ error: "Url missing" });
+// Test Route dekhne ke liye ki server sahi se chal raha hai ya nahi
+app.get('/', (req, res) => {
+    res.send('Insta-Downloader Backend is Running Perfectly!');
+});
+
+// Main Download API Route
+app.post('/api/download', async (req, res) => {
+    const { url } = req.body;
+
+    if (!url) {
+        return res.status(400).json({ success: false, message: 'Instagram link is required!' });
+    }
 
     try {
-        const response = await axios.get(`https://api.scraptik.com/v1/instagram/download?url=${encodeURIComponent(videoUrl)}`);
-        if(response.data) {
-            res.json({ success: true, video_url: response.data.video_url || response.data.url });
-        } else {
-            res.status(404).json({ error: "Video not found" });
-        }
-    } catch (err) {
-        res.status(500).json({ error: "Server busy, try again" });
+        console.log("Fetching data for URL:", url);
+        
+        // RapidAPI ya jo bhi Instagram API tum use kar rahe ho, uska setup yahan aayega
+        // Abhi ke liye ye dummy response hai test karne ke liye
+        res.json({
+            success: true,
+            video_url: "https://www.w3schools.com/html/mov_bbb.mp4" // Test video link
+        });
+
+    } catch (error) {
+        console.error("Backend Error:", error.message);
+        res.status(500).json({ success: false, message: 'Server busy hai, thodi der baad try karo!' });
     }
 });
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`Backend running on port ${PORT}`));
+app.listen(PORT, () => {
+    console.log(`Backend running on port ${PORT}`);
+});
